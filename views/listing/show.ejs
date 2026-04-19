@@ -1,0 +1,173 @@
+<% layout("layouts/boilerplate")-%>
+
+<style>
+  .bottom-container {
+    width: 100%;
+  }
+
+  .card-container {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin: 2rem 0;
+  }
+
+  .card-body-container {
+    width: 300px;
+    border: 1px solid gray;
+    padding: 1rem;
+    border-radius: 5%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    /* No overflow: hidden here */
+  }
+
+  .review-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 300px;
+  }
+
+  .review-text {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .review-tooltip {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background-color: rgba(63, 61, 61, 0.85);
+    color: #fff;
+    padding: 8px;
+    border-radius: 5px;
+    white-space: normal;
+    width: 300px;
+    z-index: 100;
+  }
+
+  .review-wrapper:hover .review-tooltip {
+    display: block;
+  }
+
+  .bottom-container-title {
+    margin-left: 400px;
+  }
+
+  #map {
+    width: 50%;
+    height: 450px;
+  }
+
+  .div2 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+</style>
+
+<div class="row">
+  <div class="col-6 offset-3">
+    <h4>Listing Details:</h4>
+    <div class="card show-card" style="width: 18rem;">
+      <img src="<%=listing.image.url%>" class="card-img-top show-img" alt="listing-img">
+      <div class="card-body">
+        <h5 class="card-title"><%=listing.title%></h5>
+        <p class="card-text">
+          <i>Owned By : <%=listing.owner.username%></i><br>
+          <%=listing.description%><br>
+          &#8377;<%=listing.price ? listing.price.toLocaleString("en-IN") : "N/A"%><br>
+          <%=listing.location%><br>
+          <%=listing.country%><br>
+          <%=listing.coordinates.coordinates%>
+        </p>
+
+        <hr>
+
+        <% if (currUser && currUser._id.equals(listing.owner._id)) { %>
+          <div class="btns">
+            <a href="/listing/<%=listing._id%>/edit" class="btn btn-primary add-btn">Edit</a>
+            <form action="/listing/<%=listing._id%>?_method=DELETE" method="POST">
+              <button class="btn btn-dark">DELETE</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="col-6 offset-3">
+    <% if (currUser) { %>
+      <h4>Review the Place</h4>
+      <form action="/listing/<%=listing._id%>/reviews" class="needs-validation mb-4 mt-4 border p-4" novalidate method="post">
+        <label for="comment" class="form-label">Comment</label>
+        <textarea name="review[comment]" id="review[comment]" class="form-control" required></textarea><br>
+
+        <label for="rating" class="form-label">Rating</label>
+        <fieldset class="starability-slot">
+          <input type="radio" id="no-rate" class="input-no-rate form-control" name="review[rating]" value="1" checked aria-label="No rating." required />
+          <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+          <label for="first-rate1" title="Terrible">1 star</label>
+          <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+          <label for="first-rate2" title="Not good">2 stars</label>
+          <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+          <label for="first-rate3" title="Average">3 stars</label>
+          <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+          <label for="first-rate4" title="Very good">4 stars</label>
+          <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+          <label for="first-rate5" title="Amazing">5 stars</label>
+        </fieldset>
+
+        <button class="btn btn-outline-dark mt-3">Submit</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="bottom-container">
+  <% if (listing.reviews.length > 0) { %>
+    <div class="div1">
+      <h4 class="bottom-container-title">What Our Visitors Say...</h4>
+      <div class="card-container">
+        <% for (let review of listing.reviews) { %>
+          <div class="card-body-container">
+            <h6 class="card-title"><b>@<%=review.author.username%></b></h6>
+
+            <div class="review-wrapper">
+              <span class="review-text"><%=review.comment%></span>
+              <div class="review-tooltip"><%=review.comment%></div>
+            </div>
+
+            <p class="starability-result" data-rating="<%=review.rating%>"></p>
+
+            <% if (currUser && currUser._id.equals(review.author._id)) { %>
+              <form action="/listing/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE" method="post">
+                <button class="btn btn-outline-dark mb-2">Delete</button>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="div2">
+    <h4 class="bottom-container-map-title">Where You Will Be</h4>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+  const listingCoordinates = <%-JSON.stringify(listing.coordinates.coordinates) %>;
+</script>
+
+<script src="/js/map.js"></script>

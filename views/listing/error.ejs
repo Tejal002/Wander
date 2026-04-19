@@ -1,0 +1,18 @@
+<% layout("layouts/boilerplate") -%>
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Error</title>
+    </head>
+
+    <body>
+        <div class="alert alert-danger mt-3">
+            <h5><strong>Error!</strong> <%=err.message%><br></h5>
+            <%=err.stack%>
+        </div>
+    </body>
+
+    </html>

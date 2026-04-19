@@ -1,0 +1,22 @@
+
+<%if(success.length>0){%>
+    <div class="alert alert-success alert-dismissible fade show mt-2 col-4 offset-3" role="alert">
+        <strong class="fw-medium">Sucess!</strong> <span class="fw-normal">
+            <%=success%>.
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <%}%>
+
+    
+
+<%if(error.length>0){%>
+    <div class="alert alert-danger alert-dismissible fade show mt-2 col-4 offset-3" role="alert">
+        <strong class="fw-medium">Error!</strong> <span class="fw-normal">
+            <%=error%>.
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <%}%>
